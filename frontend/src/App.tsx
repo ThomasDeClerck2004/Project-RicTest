@@ -1,121 +1,69 @@
-import { useState } from 'react'
-import heroImg from './assets/hero.png'
-import reactLogo from './assets/react.svg'
-import viteLogo from './assets/vite.svg'
+import { MetricCard } from "./components/MetricCard";
+import { useSpeedtest } from "./hooks/useSpeedtest";
+import type { Phase } from "./types/speedtest";
 
-function App() {
-  const [count, setCount] = useState(0)
+const STATUS_LABELS: Record<Phase, string> = {
+  idle: "Ready",
+  ping: "Measuring latency",
+  download: "Measuring download",
+  upload: "Measuring upload",
+  done: "Finished",
+};
+
+export default function App() {
+  const { phase, result, error, run } = useSpeedtest();
+  const isRunning = phase !== "idle" && phase !== "done";
 
   return (
-    <>
-      <section id="center">
-        <div className="hero">
-          <img src={heroImg} className="base" width="170" height="179" alt="" />
-          <img src={reactLogo} className="framework" alt="React logo" />
-          <img src={viteLogo} className="vite" alt="Vite logo" />
+    <div className="min-h-screen bg-slate-950 text-slate-100">
+      <main className="mx-auto flex min-h-screen max-w-3xl flex-col items-center justify-center gap-8 p-6">
+        <h1 className="text-3xl font-bold">Speedtest</h1>
+
+        <div className="grid w-full grid-cols-2 gap-4 sm:grid-cols-3">
+          <MetricCard
+            label="Ping (average)"
+            unit="ms"
+            value={result.ping?.averageMs}
+            isActive={phase === "ping"}
+          />
+          <MetricCard
+            label="Ping (minimum)"
+            unit="ms"
+            value={result.ping?.minimumMs}
+            isActive={phase === "ping"}
+          />
+          <MetricCard
+            label="Jitter"
+            unit="ms"
+            value={result.ping?.jitterMs}
+            isActive={phase === "ping"}
+          />
+          <MetricCard
+            label="Download"
+            unit="Mbps"
+            value={result.downloadMbps}
+            isActive={phase === "download"}
+          />
+          <MetricCard
+            label="Upload"
+            unit="Mbps"
+            value={result.uploadMbps}
+            isActive={phase === "upload"}
+          />
         </div>
-        <div>
-          <h1>Get started</h1>
-          <p>
-            Edit <code>src/App.tsx</code> and save to test <code>HMR</code>
-          </p>
-        </div>
+
+        <p className="text-sm text-slate-400">{STATUS_LABELS[phase]}</p>
+        {error && <p className="text-sm text-red-400">{error}</p>}
+
         <button
           type="button"
-          className="counter"
-          onClick={() => setCount((count) => count + 1)}
+          onClick={run}
+          disabled={isRunning}
+          className="rounded-lg bg-orange-500 px-8 py-3 font-semibold text-white transition hover:bg-orange-400 disabled:cursor-not-allowed disabled:opacity-50"
         >
-          Count is {count}
+          {isRunning ? "Running" : "Start test"}
         </button>
-      </section>
-
-      <div className="ticks"></div>
-
-      <section id="next-steps">
-        <div id="docs">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#documentation-icon"></use>
-          </svg>
-          <h2>Documentation</h2>
-          <p>Your questions, answered</p>
-          <ul>
-            <li>
-              <a href="https://vite.dev/" target="_blank">
-                <img className="logo" src={viteLogo} alt="" />
-                Explore Vite
-              </a>
-            </li>
-            <li>
-              <a href="https://react.dev/" target="_blank">
-                <img className="button-icon" src={reactLogo} alt="" />
-                Learn more
-              </a>
-            </li>
-          </ul>
-        </div>
-        <div id="social">
-          <svg className="icon" role="presentation" aria-hidden="true">
-            <use href="/icons.svg#social-icon"></use>
-          </svg>
-          <h2>Connect with us</h2>
-          <p>Join the Vite community</p>
-          <ul>
-            <li>
-              <a href="https://github.com/vitejs/vite" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#github-icon"></use>
-                </svg>
-                GitHub
-              </a>
-            </li>
-            <li>
-              <a href="https://chat.vite.dev/" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#discord-icon"></use>
-                </svg>
-                Discord
-              </a>
-            </li>
-            <li>
-              <a href="https://x.com/vite_js" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#x-icon"></use>
-                </svg>
-                X.com
-              </a>
-            </li>
-            <li>
-              <a href="https://bsky.app/profile/vite.dev" target="_blank">
-                <svg
-                  className="button-icon"
-                  role="presentation"
-                  aria-hidden="true"
-                >
-                  <use href="/icons.svg#bluesky-icon"></use>
-                </svg>
-                Bluesky
-              </a>
-            </li>
-          </ul>
-        </div>
-      </section>
-
-      <div className="ticks"></div>
-      <section id="spacer"></section>
-    </>
-  )
+      </main>
+    </div>
+  );
 }
-
-export default App
