@@ -2,7 +2,7 @@
 using System.Security.Cryptography;
 using Microsoft.AspNetCore.Mvc;
 
-namespace backend.Controllers;
+namespace UraDuras.Api.Controllers;
 
 [ApiController]
 [Route("api/speedtest")]
@@ -10,6 +10,7 @@ public class SpeedtestController : ControllerBase
 {
     private const int ChunkSize = 64 * 1024;
     private const int MaxDownloadBytes = 200 * 1024 * 1024;
+    private const int MaxUploadBytes = 32 * 1024 * 1024;
 
     [HttpGet("ping")]
     public IActionResult Ping() => NoContent();
@@ -37,13 +38,10 @@ public class SpeedtestController : ControllerBase
     }
 
     [HttpPost("upload")]
-    [DisableRequestSizeLimit]
+    [RequestSizeLimit(MaxUploadBytes)]
     public async Task<IActionResult> Upload(CancellationToken cancellationToken)
     {
-        var buffer = new byte[ChunkSize];
-        while (await Request.Body.ReadAsync(buffer, cancellationToken) > 0)
-        {
-        }
+        await Request.Body.CopyToAsync(Stream.Null, cancellationToken);
 
         return NoContent();
     }

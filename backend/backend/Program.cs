@@ -12,7 +12,9 @@ builder.Services.AddCors(options =>
     options.AddDefaultPolicy(policy => policy
         .WithOrigins(allowedOrigins)
         .AllowAnyHeader()
-        .AllowAnyMethod()));
+        .AllowAnyMethod()
+        // Uploads are preflighted; caching avoids an extra round trip inside the measurement.
+        .SetPreflightMaxAge(TimeSpan.FromHours(2))));
 
 var app = builder.Build();
 

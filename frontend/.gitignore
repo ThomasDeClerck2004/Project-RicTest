@@ -7,14 +7,38 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Dependencies & build outputs
 node_modules
 dist
 dist-ssr
+build
+out
+.next/
+.nuxt/
+.output/
+.svelte-kit/
+.astro/
+.parcel-cache/
+.turbo/
+.vite/
+
+# Environment & local overrides
 *.local
+.env
+.env.*
+!.env.example
+
+# Testing & coverage
+coverage/
+*.lcov
+playwright-report/
+test-results/
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/tasks.json
 .idea
 .DS_Store
 *.suo
