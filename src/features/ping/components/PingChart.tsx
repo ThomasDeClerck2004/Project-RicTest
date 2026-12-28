@@ -1,8 +1,9 @@
-import { useState, type PointerEvent } from "react";
+import { useId, useState, type PointerEvent } from "react";
 import { PING_HISTORY_LENGTH } from "../config";
 import { groupRuns } from "../lib/groupRuns";
-import { PING_BANDS } from "../lib/pingRating";
+import { PING_BANDS, ratePing } from "../lib/pingRating";
 import { pingTicks } from "../lib/pingScale";
+import { RATING_COLORS } from "../lib/ratingColors";
 import type { PingSample } from "../types";
 
 const LAST_SLOT = PING_HISTORY_LENGTH - 1;
@@ -19,18 +20,19 @@ const describeSample = ({ milliseconds, underLoad }: PingSample) => {
 
 /** Picks the rating limits that fit on the scale without overlapping labels. */
 function visibleLimits(topMs: number) {
-  const limits: { label: string; maxMs: number }[] = [];
-  for (const { label, maxMs } of PING_BANDS.toReversed()) {
+  const limits: (typeof PING_BANDS)[number][] = [];
+  for (const band of PING_BANDS.toReversed()) {
     const previousMs = limits.at(-1)?.maxMs ?? Infinity;
-    const gapPercent = ((previousMs - maxMs) / topMs) * 100;
-    if (maxMs <= topMs && gapPercent >= MINIMUM_LABEL_GAP_PERCENT) {
-      limits.push({ label, maxMs });
+    const gapPercent = ((previousMs - band.maxMs) / topMs) * 100;
+    if (band.maxMs <= topMs && gapPercent >= MINIMUM_LABEL_GAP_PERCENT) {
+      limits.push(band);
     }
   }
   return limits;
 }
 
 export function PingChart({ samples }: { samples: PingSample[] }) {
+  const gradientId = useId();
   const [hoveredSlot, setHoveredSlot] = useState<number>();
 
   const ticks = pingTicks(
@@ -106,15 +108,19 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
               style={{ left: `${xOf(start)}%`, right: `${100 - xOf(end)}%` }}
             />
           ))}
-          {visibleLimits(topMs).map(({ label, maxMs }) => (
+          {visibleLimits(topMs).map(({ rating, label, maxMs }) => (
             <div
               key={label}
               className="absolute inset-x-0 border-t border-dashed border-slate-500"
               style={{ top: `${yOf(maxMs)}%` }}
             >
-              <span className="absolute left-full ml-2 -translate-y-1/2 whitespace-nowrap">
+              <span className="absolute left-full ml-1.5 flex -translate-y-1/2 items-center gap-1 whitespace-nowrap">
+                <span
+                  className="size-2 shrink-0 rounded-full"
+                  style={{ backgroundColor: RATING_COLORS[rating] }}
+                />
                 {label}
-                <span className="max-sm:hidden"> up to {maxMs}</span>
+                <span className="max-sm:hidden">up to {maxMs}</span>
               </span>
             </div>
           ))}
@@ -124,9 +130,34 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
             preserveAspectRatio="none"
             className="absolute inset-0 size-full overflow-visible"
           >
+            {/* Two stops per rating give hard edges, so the line changes color exactly at each limit. */}
+            <linearGradient
+              id={gradientId}
+              gradientUnits="userSpaceOnUse"
+              x1="0"
+              y1="100"
+              x2="0"
+              y2="0"
+            >
+              {PING_BANDS.flatMap(({ rating, maxMs }, index) =>
+                [PING_BANDS[index - 1]?.maxMs ?? 0, maxMs].map(
+                  (limitMs, edge) => (
+                    <stop
+                      key={`${rating}-${edge}`}
+                      offset={Math.min(limitMs / topMs, 1)}
+                      stopColor={RATING_COLORS[rating]}
+                    />
+                  ),
+                ),
+              )}
+            </linearGradient>
             {lines.map(({ id, line, area }) => (
               <g key={id}>
-                <path d={area} className="fill-sky-500/10" />
+                <path
+                  d={area}
+                  fill={`url(#${gradientId})`}
+                  fillOpacity="0.15"
+                />
                 <path
                   d={line}
                   fill="none"
@@ -134,7 +165,7 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
                   strokeLinecap="round"
                   strokeLinejoin="round"
                   vectorEffect="non-scaling-stroke"
-                  className="stroke-sky-500"
+                  stroke={`url(#${gradientId})`}
                 />
               </g>
             ))}
@@ -161,8 +192,12 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
           )}
           {marked && marked.milliseconds !== null && (
             <span
-              className="absolute size-3 -translate-1/2 rounded-full border-2 border-slate-900 bg-sky-500"
-              style={{ left: `${markedX}%`, top: `${yOf(marked.milliseconds)}%` }}
+              className="absolute size-3 -translate-1/2 rounded-full border-2 border-slate-900"
+              style={{
+                left: `${markedX}%`,
+                top: `${yOf(marked.milliseconds)}%`,
+                backgroundColor: RATING_COLORS[ratePing(marked.milliseconds)],
+              }}
             />
           )}
           {hovered && (

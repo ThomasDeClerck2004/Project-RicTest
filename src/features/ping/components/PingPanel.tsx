@@ -1,15 +1,9 @@
 import { PING_SERVERS } from "../config";
 import { usePingMonitor } from "../hooks/usePingMonitor";
-import { PING_BANDS, ratePing, type PingRating } from "../lib/pingRating";
+import { PING_BANDS, ratePing } from "../lib/pingRating";
+import { RATING_COLORS } from "../lib/ratingColors";
 import { summarizePings } from "../lib/summarizePings";
 import { PingChart } from "./PingChart";
-
-const RATING_CLASSES: Record<PingRating, string> = {
-  good: "bg-green-500",
-  fair: "bg-amber-400",
-  poor: "bg-orange-600",
-  bad: "bg-red-600",
-};
 
 const formatMs = (value?: number) =>
   value === undefined ? "-" : `${value.toFixed(0)} ms`;
@@ -56,7 +50,8 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
           <dd className="flex items-center gap-2 text-xl font-semibold">
             {verdict && (
               <span
-                className={`size-3 rounded-full ${RATING_CLASSES[verdict.rating]}`}
+                className="size-3 rounded-full"
+                style={{ backgroundColor: RATING_COLORS[verdict.rating] }}
               />
             )}
             {verdict?.label ?? "-"}
