@@ -1,19 +1,8 @@
-@"
-# Visual Studio / .NET
-.vs/
-**/bin/
-**/obj/
-*.user
-*.suo
-
-# Node / Vite
-**/node_modules/
-**/dist/
+node_modules/
+dist/
+*.log
+*.local
 .env
 .env.*
-
-# OS / Logs
 .DS_Store
 Thumbs.db
-*.log
-"@ | Out-File -Encoding utf8 .gitignore
