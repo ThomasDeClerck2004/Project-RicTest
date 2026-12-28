@@ -1,15 +1,16 @@
-import { PING_TIMEOUT_MS, PING_URL } from "../config";
+import { PING_TIMEOUT_MS } from "../config";
 
-export async function measurePing(signal: AbortSignal): Promise<number> {
+export async function measurePing(
+  url: string,
+  signal: AbortSignal,
+): Promise<number> {
   const start = performance.now();
-  const response = await fetch(PING_URL, {
+  await fetch(url, {
+    // The endpoints send no CORS headers. The reply is unreadable, but only its timing matters.
+    mode: "no-cors",
     cache: "no-store",
     signal: AbortSignal.any([signal, AbortSignal.timeout(PING_TIMEOUT_MS)]),
   });
-
-  if (!response.ok) {
-    throw new Error(`Ping failed with status ${response.status}`);
-  }
 
   return performance.now() - start;
 }

@@ -6,8 +6,9 @@ const average = (values: number[]): number | undefined =>
     : values.reduce((total, value) => total + value, 0) / values.length;
 
 export function summarizePings(samples: PingSample[]) {
-  const replies = samples.flatMap(({ milliseconds }) =>
-    milliseconds === null ? [] : [milliseconds],
+  // A speed test fills the line and raises the ping, so those samples do not describe the idle connection.
+  const replies = samples.flatMap(({ milliseconds, underLoad }) =>
+    milliseconds === null || underLoad ? [] : [milliseconds],
   );
   const deltas = replies
     .slice(1)
@@ -17,6 +18,7 @@ export function summarizePings(samples: PingSample[]) {
     currentMs: samples.at(-1)?.milliseconds ?? undefined,
     averageMs: average(replies),
     jitterMs: average(deltas),
-    failedCount: samples.length - replies.length,
+    failedCount: samples.filter(({ milliseconds }) => milliseconds === null)
+      .length,
   };
 }

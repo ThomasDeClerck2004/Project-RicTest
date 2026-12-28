@@ -6,14 +6,14 @@ export function useSpeedtest(onRunningChange: (isRunning: boolean) => void) {
   const [result, setResult] = useState<SpeedtestProgress>({});
   const [error, setError] = useState<string | null>(null);
 
-  const run = async (region: string) => {
+  const run = async () => {
     setIsRunning(true);
     onRunningChange(true);
     setResult({});
     setError(null);
 
     try {
-      await runSpeedtest(region, (progress) =>
+      await runSpeedtest((progress) =>
         setResult((previous) => ({ ...previous, ...progress })),
       );
     } catch (caught) {

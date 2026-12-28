@@ -1,18 +1,8 @@
-export const CLIENT_NAME = "uraduras";
-export const DATA_POLICY_URL = "https://www.measurementlab.net/privacy/";
-
-export const REGIONS = [
-  { code: "", label: "Automatic (nearest)" },
-  { code: "BE", label: "Belgium" },
-  { code: "NL", label: "Netherlands" },
-  { code: "DE", label: "Germany" },
-  { code: "FR", label: "France" },
-  { code: "GB", label: "United Kingdom" },
-  { code: "US", label: "United States" },
-  { code: "BR", label: "Brazil" },
-  { code: "ZA", label: "South Africa" },
-  { code: "IN", label: "India" },
-  { code: "SG", label: "Singapore" },
-  { code: "JP", label: "Japan" },
-  { code: "AU", label: "Australia" },
-] as const;
+export const CLOUDFLARE_URL = "https://speed.cloudflare.com";
+export const PARALLEL_STREAMS = 6;
+export const DOWNLOAD_BYTES = 25_000_000;
+export const UPLOAD_BYTES = 10_000_000;
+export const PHASE_DURATION_MS = 8_000;
+export const WARM_UP_MS = 1_500;
+export const SAMPLE_INTERVAL_MS = 500;
+export const RETRY_DELAY_MS = 500;
