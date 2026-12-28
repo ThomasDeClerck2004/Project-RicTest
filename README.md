@@ -1,32 +1,85 @@
-# React + TypeScript + Vite
+# UraDuras
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A simple tool to check your internet connection: ping, download speed and upload speed. It runs entirely in the browser, without a backend or an account.
 
-Currently, two official plugins are available:
+## Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **Live ping** with average, jitter, failed pings and a verdict from Good to Very bad
+- **Ping chart** of the last 60 pings, colored by rating
+- **Ping server choice** under Advanced: automatic, or one of 14 cities around the world
+- **Speed test** for download and upload against the nearest Cloudflare server
+- **Ping under load**: keep the ping running during a speed test to see how your connection behaves when it is busy
 
-## React Compiler
+| Ping | Verdict |
+| --- | --- |
+| Up to 40 ms | Good |
+| Up to 80 ms | Fair |
+| Up to 150 ms | Poor |
+| Over 150 ms | Very bad |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Getting started
 
-## Expanding the Oxlint configuration
+You need [Node.js](https://nodejs.org) 22.12 or newer.
 
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```sh
+git clone https://github.com/ThomasDeClerck2004/Project-UraDuras.git
+cd Project-UraDuras
+npm install
+npm run dev
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Then open http://localhost:5173.
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the development server |
+| `npm test` | Runs the tests |
+| `npm run lint` | Checks the code with Oxlint |
+| `npm run build` | Checks the types and builds the site into `dist` |
+| `npm run preview` | Serves the built site locally |
+
+## How it works
+
+**Ping.** A browser cannot send a real ping (ICMP), so the app times a tiny web request every second. The first request is thrown away, because it also pays for setting up the connection. Pings taken during a speed test appear in the chart, but do not count towards the average, the jitter or the verdict.
+
+**Speed test.** The app runs 6 transfers at once for 8 seconds in each direction. It ignores the first 1.5 seconds, while the connection is still speeding up, and reports the median of the measurements after that. A single stalled transfer therefore has little effect on the result.
+
+### Good to know
+
+- A speed test can use more than 1 GB of data on a fast connection.
+- Results vary between runs and can differ from other speed tests, which use other servers and methods.
+- Servers far away always have a higher ping. Use the automatic server to judge your own connection.
+
+## Outside services
+
+The app stores nothing itself, but your browser contacts these services directly, so they can see your IP address:
+
+| Service | Used for |
+| --- | --- |
+| [ipapi.co](https://ipapi.co) | Looking up the name of your provider, when the page opens |
+| Google | Automatic ping server |
+| Amazon Web Services | Ping servers in a chosen city |
+| Cloudflare | Speed test |
+
+## Project structure
+
+```
+src/
+  app/                 Page layout, header, footer and background
+  features/
+    connection/        Provider lookup
+    ping/              Ping monitor, chart and rating
+    speedtest/         Download and upload test
+```
+
+Settings such as the ping servers and the length of the speed test are in the `config.ts` file of each feature.
+
+## Hosting
+
+`npm run build` creates a static site in `dist`, which any static host can serve. An example configuration for nginx is in `nginx.conf`.
+
+## Built with
+
+[React](https://react.dev), [TypeScript](https://www.typescriptlang.org), [Vite](https://vite.dev), [Tailwind CSS](https://tailwindcss.com) and [Vitest](https://vitest.dev). The background is the ParticleRays component from [React Bits](https://reactbits.dev).
+
+Made by Thomas De Clerck.

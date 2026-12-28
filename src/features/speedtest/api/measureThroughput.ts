@@ -57,7 +57,10 @@ export async function measureThroughput(
     if (now - startedAt > WARM_UP_MS) {
       samples.push(mbps);
     }
-    onMbps(median(samples) ?? mbps);
+    // Before the first bytes arrive there is no speed to show, and 0 would look like a result.
+    if (totalBytes > 0) {
+      onMbps(median(samples) ?? mbps);
+    }
   }
 
   controller.abort();

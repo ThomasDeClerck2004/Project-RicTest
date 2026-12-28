@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { median } from "./median";
+import { median } from "../lib/median";
 
 describe("median", () => {
   it.each([

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { groupRuns } from "./groupRuns";
+import { groupRuns } from "../lib/groupRuns";
 
 describe("groupRuns", () => {
   it("splits the matches wherever an item does not match", () => {

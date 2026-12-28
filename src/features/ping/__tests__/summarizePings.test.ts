@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { summarizePings } from "./summarizePings";
+import { summarizePings } from "../lib/summarizePings";
 
 describe("summarizePings", () => {
   it("ignores failed requests in timings and counts them", () => {
