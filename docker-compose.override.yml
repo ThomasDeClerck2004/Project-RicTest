@@ -1,4 +1,0 @@
-services:
-  backend:
-    environment:
-      ASPNETCORE_ENVIRONMENT: Development

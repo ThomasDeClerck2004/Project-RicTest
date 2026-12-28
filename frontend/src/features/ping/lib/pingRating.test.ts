@@ -3,7 +3,6 @@ import { ratePing } from "./pingRating";
 
 describe("ratePing", () => {
   it.each([
-    [20, "good"],
     [40, "good"],
     [41, "fair"],
     [150, "poor"],

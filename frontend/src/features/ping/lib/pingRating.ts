@@ -1,7 +1,5 @@
 export type PingRating = "good" | "fair" | "poor" | "bad";
 
-// pingRating.ts decides which colour band a ping falls in.
-
 interface PingBand {
   rating: PingRating;
   label: string;

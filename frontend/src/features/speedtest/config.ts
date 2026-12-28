@@ -1,9 +1,18 @@
-export const PING_SAMPLE_COUNT = 20;
+export const CLIENT_NAME = "uraduras";
+export const DATA_POLICY_URL = "https://www.measurementlab.net/privacy/";
 
-export const THROUGHPUT_SETTINGS = {
-  durationMs: 10_000,
-  warmupMs: 1_500,
-  streams: 4,
-  sampleIntervalMs: 250,
-  chunkBytes: 8 * 1024 * 1024,
-} as const;
+export const REGIONS = [
+  { code: "", label: "Automatic (nearest)" },
+  { code: "BE", label: "Belgium" },
+  { code: "NL", label: "Netherlands" },
+  { code: "DE", label: "Germany" },
+  { code: "FR", label: "France" },
+  { code: "GB", label: "United Kingdom" },
+  { code: "US", label: "United States" },
+  { code: "BR", label: "Brazil" },
+  { code: "ZA", label: "South Africa" },
+  { code: "IN", label: "India" },
+  { code: "SG", label: "Singapore" },
+  { code: "JP", label: "Japan" },
+  { code: "AU", label: "Australia" },
+] as const;
