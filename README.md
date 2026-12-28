@@ -1,4 +1,4 @@
-# UraDuras
+# RicTest
 
 A simple tool to check your internet connection: ping, download speed and upload speed. It runs entirely in the browser, without a backend or an account.
 
