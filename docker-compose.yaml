@@ -1,0 +1,8 @@
+services:
+  rictest:
+    build: .
+    container_name: rictest
+    restart: unless-stopped
+    ports:
+      # Port on the server : port inside the container. Set PORT to use another one.
+      - "${PORT:-8080}:80"

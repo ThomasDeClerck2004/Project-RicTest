@@ -75,7 +75,22 @@ Settings such as the ping servers and the length of the speed test are in the `c
 
 ## Hosting
 
-`npm run build` creates a static site in `dist`, which any static host can serve. An example configuration for nginx is in `nginx.conf`.
+The site runs in a Docker container that builds the app and serves it with nginx:
+
+```sh
+docker compose up -d --build
+```
+
+It is then available on port 8080. To use another port, put `PORT=3000` in a `.env` file next to `compose.yaml`. The container only speaks HTTP, so put a reverse proxy with HTTPS in front of it.
+
+To update a running site:
+
+```sh
+git pull
+docker compose up -d --build
+```
+
+Without Docker, `npm run build` creates a static site in `dist`, which any static host can serve.
 
 ## Built with
 
