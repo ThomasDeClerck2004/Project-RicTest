@@ -1,7 +1,13 @@
 @import "tailwindcss";
+@import "@fontsource/chakra-petch/latin-400.css";
+@import "@fontsource/chakra-petch/latin-600.css";
+@import "@fontsource/chakra-petch/latin-700.css";
+/* Provider names can contain letters such as the Polish ł. */
+@import "@fontsource/chakra-petch/latin-ext-400.css";
 
-/* Together with the stone grays, these are the colors of the logo. */
 @theme {
+  --font-sans: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
+  /* Together with the stone grays, this is the palette of the logo. */
   --color-cream: #fff8ea;
 }
 

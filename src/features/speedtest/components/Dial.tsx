@@ -40,7 +40,7 @@ export function Dial({ label, mbps }: { label: string; mbps?: number }) {
               d={ARC}
               pathLength="100"
               strokeDasharray={`${percent} 200`}
-              className="stroke-orange-500 transition-all motion-reduce:transition-none"
+              className="stroke-orange-700 transition-all motion-reduce:transition-none"
             />
           )}
         </g>

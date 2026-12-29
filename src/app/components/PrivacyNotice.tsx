@@ -73,7 +73,7 @@ export function PrivacyNotice() {
           <button
             type="button"
             onClick={close}
-            className="rounded-lg bg-orange-500 px-5 py-2 font-semibold text-stone-950 hover:bg-orange-400"
+            className="rounded-lg bg-orange-700 px-5 py-2 font-semibold text-cream hover:bg-orange-600"
           >
             Close
           </button>

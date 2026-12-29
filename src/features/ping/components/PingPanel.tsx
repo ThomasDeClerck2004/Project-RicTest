@@ -36,7 +36,7 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
         <button
           type="button"
           onClick={isRunning ? stop : start}
-          className="shrink-0 rounded-lg bg-orange-500 px-5 py-2 font-semibold text-stone-950 hover:bg-orange-400"
+          className="shrink-0 rounded-lg bg-orange-700 px-5 py-2 font-semibold text-cream hover:bg-orange-600"
         >
           {isRunning ? "Stop ping" : "Start ping"}
         </button>

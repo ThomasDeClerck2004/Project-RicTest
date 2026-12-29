@@ -284,10 +284,11 @@ export function PingChart({ samples: history }: { samples: PingSample[] }) {
         </div>
 
         <div className="relative mt-2 h-4" aria-hidden="true">
-          {PINGS_AGO_LABELS.map((pingsAgo) => (
+          {PINGS_AGO_LABELS.map((pingsAgo, index) => (
             <span
               key={pingsAgo}
-              className="absolute -translate-x-1/2 whitespace-nowrap tabular-nums"
+              // A phone only has room for every other time.
+              className={`absolute -translate-x-1/2 whitespace-nowrap tabular-nums ${index % 2 === 0 ? "" : "max-sm:hidden"}`}
               style={{ left: `${slotToPercent(LAST_SLOT - pingsAgo)}%` }}
             >
               {formatTime(samples[LAST_SLOT - pingsAgo - emptySlots])}
