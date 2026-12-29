@@ -34,7 +34,7 @@ export function Dial({ label, mbps }: { label: string; mbps?: number }) {
         aria-label={`${label}: ${mbps === undefined ? "not measured" : `${reading} Mbps`}`}
       >
         <g fill="none" strokeWidth="9" strokeLinecap="round">
-          <path d={ARC} className="stroke-slate-800" />
+          <path d={ARC} className="stroke-stone-800" />
           {percent > 0 && (
             <path
               d={ARC}
@@ -55,14 +55,14 @@ export function Dial({ label, mbps }: { label: string; mbps?: number }) {
                 y1={inner.y}
                 x2={outer.x}
                 y2={outer.y}
-                className="stroke-slate-500"
+                className="stroke-stone-500"
               />
               <text
                 x={text.x}
                 y={text.y}
                 dy="0.35em"
                 textAnchor={labelAnchor(fraction)}
-                className="fill-slate-400 text-[7px] tabular-nums"
+                className="fill-stone-400 text-[7px] tabular-nums"
               >
                 {(scale * fraction).toLocaleString("en", {
                   notation: scale >= 10_000 ? "compact" : "standard",
@@ -75,7 +75,7 @@ export function Dial({ label, mbps }: { label: string; mbps?: number }) {
           x={CENTER.x}
           y={CENTER.y - 12}
           textAnchor="middle"
-          className="fill-slate-100 text-[26px] font-semibold"
+          className="fill-cream text-[26px] font-semibold"
         >
           {reading}
         </text>
@@ -83,12 +83,12 @@ export function Dial({ label, mbps }: { label: string; mbps?: number }) {
           x={CENTER.x}
           y={CENTER.y + 1}
           textAnchor="middle"
-          className="fill-slate-400 text-[8px]"
+          className="fill-stone-400 text-[8px]"
         >
           Mbps
         </text>
       </svg>
-      <figcaption className="text-slate-300">{label}</figcaption>
+      <figcaption className="text-stone-300">{label}</figcaption>
     </figure>
   );
 }

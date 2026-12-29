@@ -23,5 +23,5 @@ export function ConnectionInfo() {
       ? "Your provider could not be determined"
       : "Looking up your provider";
 
-  return <p className="text-sm text-slate-400">{description}</p>;
+  return <p className="text-sm text-stone-400">{description}</p>;
 }

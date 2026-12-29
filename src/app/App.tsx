@@ -9,7 +9,7 @@ export default function App() {
   const [isTestingSpeed, setIsTestingSpeed] = useState(false);
 
   return (
-    <div className="isolate flex min-h-screen flex-col bg-slate-950 text-slate-100 scheme-dark">
+    <div className="isolate flex min-h-screen flex-col bg-stone-950 text-cream scheme-dark">
       <div className="fixed inset-0 -z-10">
         <ParticleRays
           color="#f97316"

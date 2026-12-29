@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Together with the stone grays, these are the colors of the logo. */
+@theme {
+  --color-cream: #fff8ea;
+}
+
 /* The transparent border makes the bar look slim while it stays easy to grab. */
 .slim-scrollbar {
   &::-webkit-scrollbar {
@@ -14,12 +19,12 @@
   }
 
   &::-webkit-scrollbar-track {
-    background-color: var(--color-slate-800);
+    background-color: var(--color-stone-800);
   }
 
   &::-webkit-scrollbar-thumb {
     min-width: 40px;
-    background-color: var(--color-slate-500);
+    background-color: var(--color-stone-500);
   }
 
   &::-webkit-scrollbar-thumb:hover,
@@ -30,6 +35,6 @@
   /* Firefox only. Chrome would ignore the styles above if it saw these. */
   @supports not selector(::-webkit-scrollbar) {
     scrollbar-width: thin;
-    scrollbar-color: var(--color-slate-500) var(--color-slate-800);
+    scrollbar-color: var(--color-stone-500) var(--color-stone-800);
   }
 }

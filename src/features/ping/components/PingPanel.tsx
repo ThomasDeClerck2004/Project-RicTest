@@ -27,16 +27,16 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
   ];
 
   return (
-    <section className="w-full rounded-xl border border-slate-800 bg-slate-900 p-5">
+    <section className="w-full rounded-xl border border-stone-800 bg-stone-900 p-5">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Ping</h2>
-          <p className="text-sm text-slate-400">Server: {server?.label}</p>
+          <p className="text-sm text-stone-400">Server: {server?.label}</p>
         </div>
         <button
           type="button"
           onClick={isRunning ? stop : start}
-          className="shrink-0 rounded-lg bg-orange-500 px-5 py-2 font-semibold text-white hover:bg-orange-400"
+          className="shrink-0 rounded-lg bg-orange-500 px-5 py-2 font-semibold text-stone-950 hover:bg-orange-400"
         >
           {isRunning ? "Stop ping" : "Start ping"}
         </button>
@@ -44,12 +44,12 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
       <dl className="my-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
         {stats.map(([label, value]) => (
           <div key={label}>
-            <dt className="text-sm text-slate-400">{label}</dt>
+            <dt className="text-sm text-stone-400">{label}</dt>
             <dd className="text-xl font-semibold tabular-nums">{value}</dd>
           </div>
         ))}
         <div>
-          <dt className="text-sm text-slate-400">Verdict</dt>
+          <dt className="text-sm text-stone-400">Verdict</dt>
           <dd className="flex items-center gap-2 text-xl font-semibold">
             {verdict && (
               <span
@@ -63,8 +63,8 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
       </dl>
       {/* A new run gets a new chart, so it never starts scrolled back. */}
       <PingChart key={samples[0]?.id} samples={samples} />
-      <details className="group mt-4 border-t border-slate-800 pt-3 text-sm text-slate-400">
-        <summary className="flex cursor-pointer list-none items-center gap-1.5 hover:text-slate-200 [&::-webkit-details-marker]:hidden">
+      <details className="group mt-4 border-t border-stone-800 pt-3 text-sm text-stone-400">
+        <summary className="flex cursor-pointer list-none items-center gap-1.5 hover:text-cream [&::-webkit-details-marker]:hidden">
           <Chevron className="-rotate-90 group-open:rotate-0" />
           Advanced
         </summary>
@@ -74,7 +74,7 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
             <select
               value={serverUrl}
               onChange={(event) => selectServer(event.target.value)}
-              className="peer appearance-none rounded-lg bg-slate-800 py-2 pr-9 pl-3 text-slate-100"
+              className="peer appearance-none rounded-lg bg-stone-800 py-2 pr-9 pl-3 text-cream"
             >
               {PING_SERVERS.map(({ label, url }) => (
                 <option key={url} value={url}>

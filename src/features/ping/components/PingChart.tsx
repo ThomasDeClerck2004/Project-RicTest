@@ -144,17 +144,17 @@ export function PingChart({ samples: history }: { samples: PingSample[] }) {
 
   return (
     <figure>
-      <figcaption className="text-sm text-slate-400">
+      <figcaption className="text-sm text-stone-400">
         {isFollowing ? `Last ${PING_WINDOW_LENGTH} pings` : "Earlier pings"}
       </figcaption>
 
       {/* The bottom padding leaves room for the scrollbar. */}
-      <div className="relative mt-4 mr-10 ml-13 pb-5 text-xs text-slate-400 sm:mr-24">
+      <div className="relative mt-4 mr-10 ml-13 pb-5 text-xs text-stone-400 sm:mr-24">
         <div className="relative h-48" aria-hidden="true">
           {ticks.map((tick) => (
             <div
               key={tick}
-              className={`absolute inset-x-0 border-t ${tick === 0 ? "border-slate-600" : "border-slate-800"}`}
+              className={`absolute inset-x-0 border-t ${tick === 0 ? "border-stone-600" : "border-stone-800"}`}
               style={{ top: `${yOf(tick)}%` }}
             >
               <span className="absolute right-full mr-2 -translate-y-1/2 whitespace-nowrap tabular-nums">
@@ -165,14 +165,14 @@ export function PingChart({ samples: history }: { samples: PingSample[] }) {
           {speedTests.map(({ start, end }) => (
             <div
               key={samples[start].id}
-              className="absolute inset-y-0 bg-slate-400/10"
+              className="absolute inset-y-0 bg-stone-400/10"
               style={{ left: `${xOf(start)}%`, right: `${100 - xOf(end)}%` }}
             />
           ))}
           {visibleLimits(topMs).map(({ rating, label, maxMs }) => (
             <div
               key={label}
-              className="absolute inset-x-0 border-t border-dashed border-slate-500"
+              className="absolute inset-x-0 border-t border-dashed border-stone-500"
               style={{ top: `${yOf(maxMs)}%` }}
             >
               <span className="absolute left-full ml-1.5 flex -translate-y-1/2 items-center gap-1 whitespace-nowrap">
@@ -247,13 +247,13 @@ export function PingChart({ samples: history }: { samples: PingSample[] }) {
 
           {hovered && (
             <div
-              className="absolute inset-y-0 border-l border-slate-500"
+              className="absolute inset-y-0 border-l border-stone-500"
               style={{ left: `${markedX}%` }}
             />
           )}
           {marked && marked.milliseconds !== null && (
             <span
-              className="absolute size-3 -translate-1/2 rounded-full border-2 border-slate-900"
+              className="absolute size-3 -translate-1/2 rounded-full border-2 border-stone-900"
               style={{
                 left: `${markedX}%`,
                 top: `${yOf(marked.milliseconds)}%`,
@@ -263,14 +263,14 @@ export function PingChart({ samples: history }: { samples: PingSample[] }) {
           )}
           {hovered && (
             <div
-              className="pointer-events-none absolute bottom-full rounded-md border border-slate-700 bg-slate-950 px-2 py-1 whitespace-nowrap"
+              className="pointer-events-none absolute bottom-full rounded-md border border-stone-700 bg-stone-950 px-2 py-1 whitespace-nowrap"
               // Shifting by its own position keeps the tooltip inside the chart at both ends.
               style={{
                 left: `${markedX}%`,
                 transform: `translateX(-${markedX}%)`,
               }}
             >
-              <p className="text-sm font-semibold text-slate-100">
+              <p className="text-sm font-semibold text-cream">
                 {describeSample(hovered)}
               </p>
               <p>
@@ -318,10 +318,10 @@ export function PingChart({ samples: history }: { samples: PingSample[] }) {
       </div>
 
       {(speedTests.length > 0 || hasFailures) && (
-        <ul className="mt-3 ml-13 flex flex-wrap gap-4 text-xs text-slate-400">
+        <ul className="mt-3 ml-13 flex flex-wrap gap-4 text-xs text-stone-400">
           {speedTests.length > 0 && (
             <li className="flex items-center gap-1.5">
-              <span className="size-3 bg-slate-100/20" />
+              <span className="size-3 bg-stone-100/20" />
               During speed test
             </li>
           )}
