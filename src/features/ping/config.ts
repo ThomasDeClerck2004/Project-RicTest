@@ -34,4 +34,5 @@ export const PING_SERVERS: readonly PingServer[] = [
 
 export const PING_INTERVAL_MS = 1_000;
 export const PING_TIMEOUT_MS = 5_000;
-export const PING_HISTORY_LENGTH = 60;
+/** How many pings the chart shows at once, and how many count towards the statistics. */
+export const PING_WINDOW_LENGTH = 30;

@@ -6,6 +6,7 @@ describe("summarizePings", () => {
     const samples = [20, 30, null, 25].map((milliseconds, id) => ({
       id,
       milliseconds,
+      measuredAt: 0,
       underLoad: false,
     }));
 
@@ -19,10 +20,10 @@ describe("summarizePings", () => {
 
   it("leaves samples taken during a speed test out of the average", () => {
     const samples = [
-      { id: 0, milliseconds: 20, underLoad: false },
-      { id: 1, milliseconds: 300, underLoad: true },
-      { id: 2, milliseconds: 22, underLoad: false },
-      { id: 3, milliseconds: null, underLoad: true },
+      { id: 0, measuredAt: 0, milliseconds: 20, underLoad: false },
+      { id: 1, measuredAt: 0, milliseconds: 300, underLoad: true },
+      { id: 2, measuredAt: 0, milliseconds: 22, underLoad: false },
+      { id: 3, measuredAt: 0, milliseconds: null, underLoad: true },
     ];
 
     expect(summarizePings(samples)).toMatchObject({

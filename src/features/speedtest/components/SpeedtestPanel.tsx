@@ -26,8 +26,7 @@ export function SpeedtestPanel({ onRunningChange }: SpeedtestPanelProps) {
       )}
 
       <p className="my-3 text-sm text-slate-400">
-        Tests against the nearest Cloudflare server. A fast connection can use
-        more than 1 GB of data per test.
+        Tests against the nearest Cloudflare server.
       </p>
       <button
         type="button"

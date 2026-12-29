@@ -1,4 +1,4 @@
-import { PING_SERVERS } from "../config";
+import { PING_SERVERS, PING_WINDOW_LENGTH } from "../config";
 import { usePingMonitor } from "../hooks/usePingMonitor";
 import { PING_BANDS, ratePing } from "../lib/pingRating";
 import { RATING_COLORS } from "../lib/ratingColors";
@@ -12,8 +12,10 @@ const formatMs = (value?: number) =>
 export function PingPanel({ underLoad }: { underLoad: boolean }) {
   const { isRunning, samples, serverUrl, start, stop, selectServer } =
     usePingMonitor(underLoad);
-  const { currentMs, averageMs, jitterMs, failedCount } =
-    summarizePings(samples);
+  // Only recent pings count, so the verdict describes the connection as it is now.
+  const { currentMs, averageMs, jitterMs, failedCount } = summarizePings(
+    samples.slice(-PING_WINDOW_LENGTH),
+  );
   const rating = averageMs === undefined ? undefined : ratePing(averageMs);
   const verdict = PING_BANDS.find((band) => band.rating === rating);
   const server = PING_SERVERS.find(({ url }) => url === serverUrl);
@@ -59,7 +61,8 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
           </dd>
         </div>
       </dl>
-      <PingChart samples={samples} />
+      {/* A new run gets a new chart, so it never starts scrolled back. */}
+      <PingChart key={samples[0]?.id} samples={samples} />
       <details className="group mt-4 border-t border-slate-800 pt-3 text-sm text-slate-400">
         <summary className="flex cursor-pointer list-none items-center gap-1.5 hover:text-slate-200 [&::-webkit-details-marker]:hidden">
           <Chevron className="-rotate-90 group-open:rotate-0" />

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { measurePing } from "../api/measurePing";
-import { PING_HISTORY_LENGTH, PING_INTERVAL_MS, PING_SERVERS } from "../config";
+import { PING_INTERVAL_MS, PING_SERVERS } from "../config";
 import type { PingSample } from "../types";
 
 export function usePingMonitor(underLoad: boolean) {
@@ -36,12 +36,11 @@ export function usePingMonitor(underLoad: boolean) {
 
       const next = {
         id: nextId.current++,
+        measuredAt: Date.now(),
         milliseconds,
         underLoad: underLoadRef.current,
       };
-      setSamples((previous) =>
-        [...previous, next].slice(-PING_HISTORY_LENGTH),
-      );
+      setSamples((previous) => [...previous, next]);
       timer = window.setTimeout(sample, PING_INTERVAL_MS);
     };
 

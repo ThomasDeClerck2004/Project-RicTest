@@ -1,16 +1,28 @@
-import { useId, useState, type PointerEvent } from "react";
-import { PING_HISTORY_LENGTH } from "../config";
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type PointerEvent,
+} from "react";
+import { PING_WINDOW_LENGTH } from "../config";
+import { axisLabels } from "../lib/axisLabels";
 import { groupRuns } from "../lib/groupRuns";
 import { PING_BANDS, ratePing } from "../lib/pingRating";
 import { pingTicks } from "../lib/pingScale";
 import { RATING_COLORS } from "../lib/ratingColors";
 import type { PingSample } from "../types";
 
-const LAST_SLOT = PING_HISTORY_LENGTH - 1;
-const PINGS_AGO_LABELS = [45, 30, 15];
+const LAST_SLOT = PING_WINDOW_LENGTH - 1;
+const PINGS_AGO_LABELS = axisLabels(PING_WINDOW_LENGTH);
 const MINIMUM_LABEL_GAP_PERCENT = 9;
 
 const slotToPercent = (slot: number) => (slot / LAST_SLOT) * 100;
+
+/** Returns nothing for a spot in the chart that has no ping yet. */
+const formatTime = (sample?: PingSample) =>
+  sample && new Date(sample.measuredAt).toLocaleTimeString("en-GB");
 
 const describeSample = ({ milliseconds, underLoad }: PingSample) => {
   const reading =
@@ -31,15 +43,69 @@ function visibleLimits(topMs: number) {
   return limits;
 }
 
-export function PingChart({ samples }: { samples: PingSample[] }) {
+export function PingChart({ samples: history }: { samples: PingSample[] }) {
   const gradientId = useId();
+  const scrollerRef = useRef<HTMLDivElement>(null);
+  const followedLeft = useRef(0);
   const [hoveredSlot, setHoveredSlot] = useState<number>();
+  // Undefined while the chart follows the newest ping.
+  const [scrolledTo, setScrolledTo] = useState<number>();
+
+  const newestStart = Math.max(0, history.length - PING_WINDOW_LENGTH);
+  const windowStart = Math.min(scrolledTo ?? newestStart, newestStart);
+  const samples = history.slice(windowStart, windowStart + PING_WINDOW_LENGTH);
+  const isFollowing = scrolledTo === undefined;
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current!;
+    // The scroll event comes a frame late, so check that the user did not just scroll back.
+    const hasScrolledBack = scroller.scrollLeft < followedLeft.current - 1;
+    if (isFollowing && !hasScrolledBack) {
+      scroller.scrollLeft = scroller.scrollWidth;
+      followedLeft.current = scroller.scrollLeft;
+    }
+  }, [isFollowing, history.length]);
+
+  // React's onWheel cannot stop the page from scrolling along, so the listener is added by hand.
+  useEffect(() => {
+    const scroller = scrollerRef.current!;
+    const handleWheel = (event: WheelEvent) => {
+      const isSideways = Math.abs(event.deltaX) > Math.abs(event.deltaY);
+      if (isSideways || event.shiftKey || event.ctrlKey) {
+        return;
+      }
+      const previousLeft = scroller.scrollLeft;
+      scroller.scrollLeft += event.deltaY;
+      // At either end the chart cannot move further, so the page scrolls instead.
+      if (scroller.scrollLeft !== previousLeft) {
+        event.preventDefault();
+      }
+    };
+
+    scroller.addEventListener("wheel", handleWheel, { passive: false });
+    return () => scroller.removeEventListener("wheel", handleWheel);
+  }, []);
+
+  const handleScroll = () => {
+    const { scrollLeft, clientWidth } = scrollerRef.current!;
+    // Safari reports a negative position while it bounces at the left edge.
+    const start = Math.max(
+      0,
+      Math.round((scrollLeft / clientWidth) * LAST_SLOT),
+    );
+    if (start >= newestStart) {
+      followedLeft.current = scrollLeft;
+      setScrolledTo(undefined);
+    } else {
+      setScrolledTo(start);
+    }
+  };
 
   const ticks = pingTicks(
     Math.max(0, ...samples.map(({ milliseconds }) => milliseconds ?? 0)),
   );
   const topMs = ticks.at(-1)!;
-  const emptySlots = PING_HISTORY_LENGTH - samples.length;
+  const emptySlots = PING_WINDOW_LENGTH - samples.length;
   const xOf = (index: number) => slotToPercent(emptySlots + index);
   const yOf = (milliseconds: number) => 100 - (milliseconds / topMs) * 100;
 
@@ -66,8 +132,8 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
   const hoveredIndex =
     hoveredSlot === undefined ? -1 : hoveredSlot - emptySlots;
   const hovered = samples[hoveredIndex];
-  const latest = samples.at(-1);
-  const marked = hovered ?? latest;
+  const latest = history.at(-1);
+  const marked = hovered ?? (isFollowing ? latest : undefined);
   const markedX = hovered ? xOf(hoveredIndex) : 100;
 
   const handlePointer = (event: PointerEvent<HTMLDivElement>) => {
@@ -79,25 +145,20 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
   return (
     <figure>
       <figcaption className="text-sm text-slate-400">
-        Ping in ms, last {PING_HISTORY_LENGTH} pings
+        {isFollowing ? `Last ${PING_WINDOW_LENGTH} pings` : "Earlier pings"}
       </figcaption>
 
-      <div className="mt-4 mr-10 ml-10 sm:mr-24 text-xs text-slate-400">
-        <div
-          className="relative h-48 touch-pan-y"
-          onPointerMove={handlePointer}
-          onPointerDown={handlePointer}
-          onPointerLeave={() => setHoveredSlot(undefined)}
-          aria-hidden="true"
-        >
+      {/* The bottom padding leaves room for the scrollbar. */}
+      <div className="relative mt-4 mr-10 ml-13 pb-5 text-xs text-slate-400 sm:mr-24">
+        <div className="relative h-48" aria-hidden="true">
           {ticks.map((tick) => (
             <div
               key={tick}
               className={`absolute inset-x-0 border-t ${tick === 0 ? "border-slate-600" : "border-slate-800"}`}
               style={{ top: `${yOf(tick)}%` }}
             >
-              <span className="absolute right-full mr-2 -translate-y-1/2 tabular-nums">
-                {tick.toLocaleString("en")}
+              <span className="absolute right-full mr-2 -translate-y-1/2 whitespace-nowrap tabular-nums">
+                {tick.toLocaleString("en")} ms
               </span>
             </div>
           ))}
@@ -213,9 +274,10 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
                 {describeSample(hovered)}
               </p>
               <p>
+                {formatTime(hovered)},{" "}
                 {hovered === latest
-                  ? "Latest ping"
-                  : `${samples.length - 1 - hoveredIndex} pings ago`}
+                  ? "latest ping"
+                  : `${history.length - 1 - windowStart - hoveredIndex} pings ago`}
               </p>
             </div>
           )}
@@ -228,18 +290,38 @@ export function PingChart({ samples }: { samples: PingSample[] }) {
               className="absolute -translate-x-1/2 whitespace-nowrap tabular-nums"
               style={{ left: `${slotToPercent(LAST_SLOT - pingsAgo)}%` }}
             >
-              {pingsAgo} ago
+              {formatTime(samples[LAST_SLOT - pingsAgo - emptySlots])}
             </span>
           ))}
-          <span className="absolute left-full -translate-x-1/2">Now</span>
+          <span className="absolute left-full -translate-x-1/2 tabular-nums">
+            {isFollowing ? "Now" : formatTime(samples.at(-1))}
+          </span>
+        </div>
+
+        {/* An invisible layer does the scrolling, so only the visible pings are drawn however long the run is. */}
+        <div
+          ref={scrollerRef}
+          role="region"
+          aria-label="Ping history"
+          tabIndex={newestStart > 0 ? 0 : undefined}
+          className="slim-scrollbar absolute inset-0 overflow-x-auto overflow-y-hidden"
+          onScroll={handleScroll}
+          onPointerMove={handlePointer}
+          onPointerDown={handlePointer}
+          onPointerLeave={() => setHoveredSlot(undefined)}
+        >
+          <div
+            className="h-px"
+            style={{ width: `${100 + slotToPercent(newestStart)}%` }}
+          />
         </div>
       </div>
 
       {(speedTests.length > 0 || hasFailures) && (
-        <ul className="mt-3 ml-10 flex flex-wrap gap-4 text-xs text-slate-400">
+        <ul className="mt-3 ml-13 flex flex-wrap gap-4 text-xs text-slate-400">
           {speedTests.length > 0 && (
             <li className="flex items-center gap-1.5">
-              <span className="size-3 bg-slate-400/20" />
+              <span className="size-3 bg-slate-100/20" />
               During speed test
             </li>
           )}

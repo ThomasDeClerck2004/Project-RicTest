@@ -5,7 +5,7 @@ A simple tool to check your internet connection: ping, download speed and upload
 ## Features
 
 - **Live ping** with average, jitter, failed pings and a verdict from Good to Very bad
-- **Ping chart** of the last 60 pings, colored by rating
+- **Ping chart** colored by rating, which you can scroll back to the start of the run
 - **Ping server choice** under Advanced: automatic, or one of 14 cities around the world
 - **Speed test** for download and upload against the nearest Cloudflare server
 - **Ping under load**: keep the ping running during a speed test to see how your connection behaves when it is busy
@@ -40,7 +40,7 @@ Then open http://localhost:5173.
 
 ## How it works
 
-**Ping.** A browser cannot send a real ping (ICMP), so the app times a tiny web request every second. The first request is thrown away, because it also pays for setting up the connection. Pings taken during a speed test appear in the chart, but do not count towards the average, the jitter or the verdict.
+**Ping.** A browser cannot send a real ping (ICMP), so the app times a tiny web request every second. The first request is thrown away, because it also pays for setting up the connection. Pings taken during a speed test appear in the chart, but do not count towards the average, the jitter or the verdict. Those cover the last 30 pings, while the chart keeps every ping since you pressed Start.
 
 **Speed test.** The app runs 6 transfers at once for 8 seconds in each direction. It ignores the first 1.5 seconds, while the connection is still speeding up, and reports the median of the measurements after that. A single stalled transfer therefore has little effect on the result.
 
@@ -56,10 +56,9 @@ The app stores nothing itself, but your browser contacts these services directly
 
 | Service | Used for |
 | --- | --- |
-| [ipapi.co](https://ipapi.co) | Looking up the name of your provider, when the page opens |
 | Google | Automatic ping server |
 | Amazon Web Services | Ping servers in a chosen city |
-| Cloudflare | Speed test |
+| Cloudflare | Speed test, and the name of your provider when the page opens |
 
 ## Project structure
 
