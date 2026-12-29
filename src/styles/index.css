@@ -9,9 +9,19 @@
   --font-sans: "Chakra Petch", ui-sans-serif, system-ui, sans-serif;
   /* Together with the stone grays, this is the palette of the logo. */
   --color-cream: #fff8ea;
+
+  /* Slide-in animation */
+  --animate-slide-in: slide-in 1000ms cubic-bezier(0.16, 1, 0.3, 1) backwards;
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(-2.5rem);
+    }
+  }
 }
 
-/* The transparent border makes the bar look slim while it stays easy to grab. */
+/* Horizontal scrollbar */
 .slim-scrollbar {
   &::-webkit-scrollbar {
     height: 14px;

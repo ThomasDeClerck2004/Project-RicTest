@@ -27,7 +27,7 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
   ];
 
   return (
-    <section className="w-full rounded-xl border border-stone-800 bg-stone-900 p-5">
+    <section className="w-full animate-slide-in rounded-xl border border-stone-800 bg-stone-900 p-5 motion-reduce:animate-none">
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-semibold">Ping</h2>

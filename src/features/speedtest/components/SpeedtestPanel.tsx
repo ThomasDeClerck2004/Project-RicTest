@@ -15,7 +15,7 @@ export function SpeedtestPanel({ onRunningChange }: SpeedtestPanelProps) {
     : idleText;
 
   return (
-    <section className="w-full rounded-xl border border-stone-800 bg-stone-900 p-5">
+    <section className="w-full animate-slide-in rounded-xl border border-stone-800 bg-stone-900 p-5 [animation-delay:120ms] motion-reduce:animate-none">
       <h2 className="text-lg font-semibold">Speed</h2>
 
       <div className="my-5 grid gap-6 sm:grid-cols-2">
