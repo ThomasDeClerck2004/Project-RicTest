@@ -61,6 +61,11 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
           </dd>
         </div>
       </dl>
+      {isRunning && underLoad && (
+        <p className="mb-4 text-sm text-stone-400">
+          The speed test raises your ping, some values are paused.
+        </p>
+      )}
       {/* A new run gets a new chart, so it never starts scrolled back. */}
       <PingChart key={samples[0]?.id} samples={samples} />
       <details className="group mt-4 border-t border-stone-800 pt-3 text-sm text-stone-400">
