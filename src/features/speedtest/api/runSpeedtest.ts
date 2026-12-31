@@ -6,6 +6,8 @@ export interface SpeedtestProgress {
   server?: string;
   downloadMbps?: number;
   uploadMbps?: number;
+  /** Some transfers were refused, so the speed is probably too low. */
+  wasDisrupted?: boolean;
 }
 
 export async function runSpeedtest(
@@ -15,8 +17,11 @@ export async function runSpeedtest(
   const server = await fetchTestServer().catch(() => "Unknown location");
   onProgress({ server: `Cloudflare, ${server}` });
 
-  await measureThroughput(download, (downloadMbps) =>
+  const downloadDisrupted = await measureThroughput(download, (downloadMbps) =>
     onProgress({ downloadMbps }),
   );
-  await measureThroughput(upload, (uploadMbps) => onProgress({ uploadMbps }));
+  const uploadDisrupted = await measureThroughput(upload, (uploadMbps) =>
+    onProgress({ uploadMbps }),
+  );
+  onProgress({ wasDisrupted: downloadDisrupted || uploadDisrupted });
 }

@@ -1,4 +1,5 @@
 import {
+  MAX_FAILED_TRANSFERS,
   PARALLEL_STREAMS,
   PHASE_DURATION_MS,
   RETRY_DELAY_MS,
@@ -15,14 +16,16 @@ const wait = (milliseconds: number) =>
  * Keeps several transfers running for a fixed time and reports the median speed.
  * Cloudflare sometimes takes seconds to answer a request, so waiting for
  * individual transfers to finish would make the test slow and the result too low.
+ * Returns whether so many transfers failed that the result is probably too low.
  */
 export async function measureThroughput(
   transfer: Transfer,
   onMbps: (mbps: number) => void,
-): Promise<void> {
+): Promise<boolean> {
   const controller = new AbortController();
   const { signal } = controller;
   let totalBytes = 0;
+  let failedTransfers = 0;
   let failure: unknown;
 
   const runStream = async () => {
@@ -33,6 +36,7 @@ export async function measureThroughput(
         }, signal);
       } catch (error) {
         if (!signal.aborted) {
+          failedTransfers++;
           failure = error;
           await wait(RETRY_DELAY_MS);
         }
@@ -71,4 +75,6 @@ export async function measureThroughput(
       cause: failure,
     });
   }
+
+  return failedTransfers > MAX_FAILED_TRANSFERS;
 }

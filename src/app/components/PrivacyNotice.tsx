@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from "react";
+import { Button } from "../../components/Button";
 
 function PolicyLink({ href, children }: { href: string; children: ReactNode }) {
   return (
@@ -70,13 +71,7 @@ export function PrivacyNotice() {
           </ul>
           <p>The server that hosts this site sees your IP address too.</p>
           <p>A speed test can use more than 1 GB of data.</p>
-          <button
-            type="button"
-            onClick={close}
-            className="rounded-lg bg-orange-700 px-5 py-2 font-semibold text-cream hover:bg-orange-600"
-          >
-            Close
-          </button>
+          <Button onClick={close}>Close</Button>
         </div>
       </dialog>
     </>

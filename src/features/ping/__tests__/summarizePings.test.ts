@@ -15,10 +15,11 @@ describe("summarizePings", () => {
       averageMs: 25,
       jitterMs: 7.5,
       failedCount: 1,
+      idleFailedCount: 1,
     });
   });
 
-  it("leaves samples taken during a speed test out of the average", () => {
+  it("leaves samples taken during a speed test out of the average and the verdict", () => {
     const samples = [
       { id: 0, measuredAt: 0, milliseconds: 20, underLoad: false },
       { id: 1, measuredAt: 0, milliseconds: 300, underLoad: true },
@@ -30,6 +31,7 @@ describe("summarizePings", () => {
       averageMs: 21,
       jitterMs: 2,
       failedCount: 1,
+      idleFailedCount: 0,
     });
   });
 });

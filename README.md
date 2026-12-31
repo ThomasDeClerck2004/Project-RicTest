@@ -10,20 +10,22 @@ A simple tool to check your internet connection: ping, download speed and upload
 - **Speed test** for download and upload against the nearest Cloudflare server
 - **Ping under load**: keep the ping running during a speed test to see how your connection behaves when it is busy
 
-| Ping | Verdict |
-| --- | --- |
-| Up to 40 ms | Good |
-| Up to 80 ms | Fair |
-| Up to 150 ms | Poor |
-| Over 150 ms | Very bad |
+| Average ping | Failed pings | Verdict |
+| --- | --- | --- |
+| Up to 40 ms | 0 | Good |
+| Up to 80 ms | 1 | Fair |
+| Up to 150 ms | 2 | Poor |
+| Over 150 ms | 3 or more | Very bad |
+
+The worst of the two decides, so a fast connection that loses 3 of the last 30 pings is still Very bad.
 
 ## Getting started
 
 You need [Node.js](https://nodejs.org) 22.12 or newer.
 
 ```sh
-git clone https://github.com/ThomasDeClerck2004/Project-UraDuras.git
-cd Project-UraDuras
+git clone https://github.com/ThomasDeClerck2004/Project-RicTest.git
+cd Project-RicTest
 npm install
 npm run dev
 ```
@@ -42,7 +44,7 @@ Then open http://localhost:5173.
 
 **Ping.** A browser cannot send a real ping (ICMP), so the app times a tiny web request every second. The first request is thrown away, because it also pays for setting up the connection. Pings taken during a speed test appear in the chart, but do not count towards the average, the jitter or the verdict. Those cover the last 30 pings, while the chart keeps every ping since you pressed Start.
 
-**Speed test.** The app runs 6 transfers at once for 8 seconds in each direction. It ignores the first 1.5 seconds, while the connection is still speeding up, and reports the median of the measurements after that. A single stalled transfer therefore has little effect on the result.
+**Speed test.** The app runs 6 transfers at once for 8 seconds in each direction. It ignores the first 1.5 seconds, while the connection is still speeding up, and reports the median of the measurements after that. A single stalled transfer therefore has little effect on the result. If too many transfers are refused, the app warns that the real speed may be higher.
 
 ### Good to know
 
@@ -69,6 +71,7 @@ src/
     connection/        Provider lookup
     ping/              Ping monitor, chart and rating
     speedtest/         Download and upload test
+  components/          Parts that several features share
 ```
 
 Settings such as the ping servers and the length of the speed test are in the `config.ts` file of each feature.
@@ -81,7 +84,7 @@ The site runs in a Docker container that builds the app and serves it with nginx
 docker compose up -d --build
 ```
 
-It is then available on port 8080. To use another port, put `PORT=3000` in a `.env` file next to `compose.yaml`. The container only speaks HTTP, so put a reverse proxy with HTTPS in front of it.
+It is then available on port 8080. To use another port, put `PORT=3000` in a `.env` file next to `docker-compose.yaml`. The container only speaks HTTP, so put a reverse proxy with HTTPS in front of it.
 
 To update a running site:
 

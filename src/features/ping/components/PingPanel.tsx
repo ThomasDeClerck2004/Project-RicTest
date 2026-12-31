@@ -1,6 +1,7 @@
+import { Button } from "../../../components/Button";
 import { PING_SERVERS, PING_WINDOW_LENGTH } from "../config";
 import { usePingMonitor } from "../hooks/usePingMonitor";
-import { PING_BANDS, ratePing } from "../lib/pingRating";
+import { findVerdict } from "../lib/pingRating";
 import { RATING_COLORS } from "../lib/ratingColors";
 import { summarizePings } from "../lib/summarizePings";
 import { Chevron } from "./Chevron";
@@ -13,11 +14,9 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
   const { isRunning, samples, serverUrl, start, stop, selectServer } =
     usePingMonitor(underLoad);
   // Only recent pings count, so the verdict describes the connection as it is now.
-  const { currentMs, averageMs, jitterMs, failedCount } = summarizePings(
-    samples.slice(-PING_WINDOW_LENGTH),
-  );
-  const rating = averageMs === undefined ? undefined : ratePing(averageMs);
-  const verdict = PING_BANDS.find((band) => band.rating === rating);
+  const { currentMs, averageMs, jitterMs, failedCount, idleFailedCount } =
+    summarizePings(samples.slice(-PING_WINDOW_LENGTH));
+  const verdict = findVerdict(averageMs, idleFailedCount);
   const server = PING_SERVERS.find(({ url }) => url === serverUrl);
   const stats = [
     ["Now", formatMs(currentMs)],
@@ -33,13 +32,9 @@ export function PingPanel({ underLoad }: { underLoad: boolean }) {
           <h2 className="text-lg font-semibold">Ping</h2>
           <p className="text-sm text-stone-400">Server: {server?.label}</p>
         </div>
-        <button
-          type="button"
-          onClick={isRunning ? stop : start}
-          className="shrink-0 rounded-lg bg-orange-700 px-5 py-2 font-semibold text-cream hover:bg-orange-600 hover:cursor-pointer"
-        >
-          {isRunning ? "Stop ping" : "Start ping"}
-        </button>
+        <Button onClick={isRunning ? stop : start} className="shrink-0">
+          {isRunning ? "Stop ping test" : "Start ping test"}
+        </Button>
       </div>
       <dl className="my-4 grid grid-cols-3 gap-3 sm:grid-cols-5">
         {stats.map(([label, value]) => (

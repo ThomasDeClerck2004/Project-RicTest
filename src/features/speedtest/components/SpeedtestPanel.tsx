@@ -1,3 +1,4 @@
+import { Button } from "../../../components/Button";
 import { useSpeedtest } from "../hooks/useSpeedtest";
 import { Dial } from "./Dial";
 
@@ -27,18 +28,19 @@ export function SpeedtestPanel({ onRunningChange }: SpeedtestPanelProps) {
           {error}
         </p>
       )}
+      {result.wasDisrupted && !error && (
+        <p className="text-sm text-amber-400" role="alert">
+          Part of the test was blocked, so your real speed may be higher. Try
+          again in a few minutes.
+        </p>
+      )}
 
       <p className="my-3 text-sm text-stone-400">
         {serverText}
       </p>
-      <button
-        type="button"
-        onClick={run}
-        disabled={isRunning}
-        className="rounded-lg bg-orange-700 px-5 py-2 font-semibold text-cream hover:bg-orange-600 disabled:cursor-not-allowed disabled:opacity-50 hover:cursor-pointer"
-      >
+      <Button onClick={run} disabled={isRunning}>
         {isRunning ? "Testing speed" : "Start speed test"}
-      </button>
+      </Button>
     </section>
   );
 }
